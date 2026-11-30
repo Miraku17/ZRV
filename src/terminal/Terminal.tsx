@@ -14,7 +14,7 @@ const SSH_LOG = [
   'Authenticated to soc using "publickey".',
   'Authorized users only. All activity on this system is monitored and logged.',
 ];
-const WINDOWS = ['whoami', 'experience', 'projects', 'skills', 'certs', 'contact'];
+const WINDOWS = ['whoami', 'experience', 'projects', 'skills', 'detections', 'certs', 'contact'];
 
 type Line = { k: number; cmd?: string; node: React.ReactNode };
 
