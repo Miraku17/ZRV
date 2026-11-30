@@ -123,6 +123,33 @@ export const PROJECTS: Project[] = [
     repo: 'https://github.com/Miraku17/siem',
   },
   {
+    id: '16',
+    title: 'Stackap',
+    description:
+      'Core developer on an AI cloud host run from the terminal. A coding agent puts an app online with its database, login, files and domain through an API and CLI, and risky steps wait for a human to approve them.',
+    tech: ['TypeScript', 'Node.js', 'Fastify', 'PostgreSQL'],
+    tier: 'Client',
+    link: 'https://stackap.com',
+  },
+  {
+    id: '17',
+    title: 'Full Loop CRM',
+    description:
+      'CRM and business automation platform for service businesses: the app, each business\'s website and its SEO in one. I took over development in November 2026, working on alert reliability, CI, database security and new features.',
+    tech: ['Next.js', 'Supabase', 'Stripe', 'Resend'],
+    tier: 'Client',
+    link: 'https://www.fullloopcrm.com',
+  },
+  {
+    id: '18',
+    title: 'Moodap',
+    description:
+      'Main developer of a mood-based guide to NYC. A short quiz matches people to real Manhattan bars, restaurants, cafes and activities through a scoring engine built on review-derived tags.',
+    tech: ['Next.js', 'TypeScript', 'Supabase', 'Stripe'],
+    tier: 'Client',
+    link: 'https://www.moodap.com',
+  },
+  {
     id: '3',
     title: 'PSI DEU TZ Service Pro',
     description:
@@ -318,4 +345,31 @@ export const ACHIEVEMENTS: Achievement[] = [
     description:
       'Operating simultaneously as a full-stack developer and cybersecurity professional — a rare technical breadth.',
   },
+];
+
+// Detection rules from the SIEM Platform repo (github.com/Miraku17/siem). The terminal shows each rule's
+// source straight from GitHub, so keep `file` in step with apps/api/src/detection/rules/ on main.
+export interface Detection {
+  id: string;
+  file: string;
+  title: string;
+  severity: string;
+  logic: string;
+}
+
+export const SIEM_RULES_PATH = 'Miraku17/siem/main/apps/api/src/detection/rules';
+
+export const DETECTIONS: Detection[] = [
+  { id: 'auth.brute_force', file: 'brute-force.rule.ts', title: 'Credential stuffing / brute force', severity: 'MEDIUM / CRITICAL', logic: '5 failed logins from one IP within 60 seconds, or 50 within 5 minutes' },
+  { id: 'auth.brute_force_success', file: 'brute-force-success.rule.ts', title: 'Successful login after brute force', severity: 'CRITICAL', logic: 'A successful login after 5+ failures from the same IP within 10 minutes' },
+  { id: 'auth.mfa_fatigue', file: 'mfa-fatigue.rule.ts', title: 'Possible MFA fatigue', severity: 'HIGH', logic: '5+ failed MFA attempts for one user within 10 minutes' },
+  { id: 'auth.takeover_chain', file: 'takeover-chain.rule.ts', title: 'Account takeover chain', severity: 'CRITICAL', logic: 'A password reset, then a login from an IP the account has never used' },
+  { id: 'auth.mfa_reset_takeover', file: 'mfa-reset-takeover.rule.ts', title: 'Login after admin MFA reset', severity: 'CRITICAL', logic: "An admin resets a user's MFA, then that account signs in" },
+  { id: 'auth.new_country', file: 'new-country.rule.ts', title: 'Login from a new country', severity: 'HIGH', logic: 'A login from a country this user has never signed in from' },
+  { id: 'auth.new_ip', file: 'new-ip.rule.ts', title: 'Login from a new IP', severity: 'MEDIUM', logic: 'A successful login from an IP this account has never used' },
+  { id: 'authz.privilege_escalation', file: 'privilege-escalation.rule.ts', title: 'Privilege escalation to admin', severity: 'HIGH', logic: 'Someone was promoted to admin' },
+  { id: 'authz.admin_mfa_reset', file: 'admin-mfa-reset.rule.ts', title: "Admin reset a user's MFA", severity: 'MEDIUM', logic: "An admin wiped another user's MFA" },
+  { id: 'authz.mass_user_removal', file: 'mass-user-removal.rule.ts', title: 'Bulk user removal', severity: 'HIGH', logic: 'One actor removed 3+ members within 10 minutes' },
+  { id: 'data.mass_export', file: 'mass-export.rule.ts', title: 'Possible data exfiltration', severity: 'HIGH', logic: 'One actor exported 5+ reports within 10 minutes' },
+  { id: 'intel.malicious_ip', file: 'malicious-ip.rule.ts', title: 'Event from a known-malicious IP', severity: 'HIGH / CRITICAL', logic: 'The source IP is on a threat-intel blocklist or has an AbuseIPDB score of 50+' },
 ];

@@ -1,11 +1,13 @@
 import React from 'react';
-import { PROJECTS } from '../data/portfolio';
+import { DETECTIONS, PROJECTS } from '../data/portfolio';
 import { slug } from '../lib/format';
 import { THEMES, type Shell, type ThemeName } from './context';
 import {
   Achievements,
   Certs,
   Contact,
+  DetectionDetail,
+  Detections,
   Experience,
   Hack,
   Help,
@@ -51,6 +53,11 @@ export const COMMANDS: Record<string, Command> = {
   projects: { desc: 'everything I have built', run: () => <Projects /> },
   project: { usage: 'project <name>', desc: 'one project in detail', run: (a) => <ProjectDetail name={slug(a.join(' '))} /> },
   skills: { usage: 'skills [security|software]', desc: 'what I work with', run: (a) => <Skills filter={a[0]?.toLowerCase()} /> },
+  detections: {
+    usage: 'detections [rule]',
+    desc: 'detection rules I wrote, with code',
+    run: (a) => (a[0] ? <DetectionDetail name={a[0].toLowerCase()} /> : <Detections />),
+  },
   certs: { desc: 'verified certifications', run: () => <Certs /> },
   achievements: { desc: 'honors and education', run: () => <Achievements /> },
   contact: { desc: 'how to reach me', run: () => <Contact /> },
@@ -125,6 +132,7 @@ export const ALIASES: Record<string, string> = {
   exp: 'experience',
   work: 'experience',
   certificates: 'certs',
+  rules: 'detections',
   cls: 'clear',
 };
 
@@ -138,6 +146,7 @@ export function complete(input: string): string[] {
   const pool: Record<string, string[]> = {
     project: PROJECTS.map((p) => slug(p.title)),
     skills: ['security', 'software'],
+    detections: DETECTIONS.map((d) => d.id),
     theme: Object.keys(THEMES),
     cat: LS.map(([f]) => f),
   };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ACHIEVEMENTS, CERTIFICATES, EXPERIENCE, PROJECTS, SKILLS } from '../data/portfolio';
+import { ACHIEVEMENTS, CERTIFICATES, DETECTIONS, EXPERIENCE, PROJECTS, SIEM_RULES_PATH, SKILLS } from '../data/portfolio';
 import { fmtDate, slug } from '../lib/format';
 import { SPLASH_MS } from './context';
 import { Ext, Rule, Run } from './ui';
@@ -226,6 +226,11 @@ export const ProjectDetail: React.FC<{ name: string }> = ({ name }) => {
           {p.repo && <Ext href={p.repo}>source</Ext>}
         </p>
       )}
+      {p.repo?.endsWith('/siem') && (
+        <p className="mt-1">
+          Read its detection rules: <Run cmd="detections" />
+        </p>
+      )}
       {p.images && (
         <div className="mt-3 flex flex-wrap gap-3">
           {p.images.map((src) => (
@@ -408,3 +413,75 @@ export const Ls: React.FC<{ entries: [string, string][] }> = ({ entries }) => (
     ))}
   </p>
 );
+
+/* ---------- detections ---------- */
+
+const sevColor = (sev: string) => (sev.includes('CRITICAL') ? 'text-[#ff5f56]' : sev.includes('HIGH') ? 'text-[#ffb000]' : '');
+
+export const Detections: React.FC = () => (
+  <div>
+    <p className="max-w-[80ch] opacity-80">
+      Detection rules from my <Run cmd="project siem-platform">SIEM Platform</Run>. Each one runs against every
+      ingested event and raises a deduplicated alert when it fires. Select a rule to read its code.
+    </p>
+    <div className="mt-3 grid gap-x-4 gap-y-1.5 md:grid-cols-[260px_150px_1fr]">
+      {DETECTIONS.map((d) => (
+        <React.Fragment key={d.id}>
+          <span className="mt-2 md:mt-0">
+            <Run cmd={`detections ${d.id}`}>{d.id}</Run>
+          </span>
+          <span className={sevColor(d.severity)}>{d.severity}</span>
+          <span className="opacity-80">{d.logic}</span>
+        </React.Fragment>
+      ))}
+    </div>
+  </div>
+);
+
+export const DetectionDetail: React.FC<{ name: string }> = ({ name }) => {
+  const d = DETECTIONS.find((x) => x.id === name || x.id.split('.')[1] === name);
+  const [src, setSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!d) return;
+    let live = true;
+    fetch(`https://raw.githubusercontent.com/${SIEM_RULES_PATH}/${d.file}`)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((t) => live && setSrc(t))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [d]);
+  if (!d)
+    return (
+      <p>
+        detections: {name}: no such rule. Try <Run cmd="detections" />.
+      </p>
+    );
+  const gh = `https://github.com/${SIEM_RULES_PATH.replace('/main/', '/blob/main/')}/${d.file}`;
+  return (
+    <div className="max-w-[100ch]">
+      <p className="text-white">
+        {d.title} <span className={sevColor(d.severity)}>[{d.severity}]</span>
+      </p>
+      <p className="opacity-80">{d.logic}.</p>
+      <p className="mt-2 opacity-60">
+        $ cat rules/{d.file} <Ext href={gh}>view on github</Ext>
+      </p>
+      {src ? (
+        <pre className="mt-2 overflow-x-auto border-l border-(--ph)/30 pl-4 text-[0.8rem] leading-snug text-white/85 [text-shadow:none]">
+          {src.split('\n').map((line, i) => (
+            <div key={i} className={/^\s*\/\//.test(line) ? 'text-(--ph)/70' : ''}>
+              {line || ' '}
+            </div>
+          ))}
+        </pre>
+      ) : (
+        <p className={`mt-2 opacity-60 ${failed ? '' : 'min-h-[70vh]'}`}>
+          {failed ? 'Could not reach GitHub. Use the link above.' : 'fetching...'}
+        </p>
+      )}
+    </div>
+  );
+};
