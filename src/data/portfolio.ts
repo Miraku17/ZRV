@@ -33,6 +33,38 @@ export interface Achievement {
   description: string;
 }
 
+export interface Certificate {
+  name: string;
+  issuer: string;
+  /** ISO dates, as Credly reports them */
+  issued: string;
+  expires?: string;
+  image: string;
+  url: string;
+  skills: string[];
+}
+
+export const CERTIFICATES: Certificate[] = [
+  {
+    name: 'AWS Certified Cloud Practitioner',
+    issuer: 'Amazon Web Services',
+    issued: '2026-11-27',
+    expires: '2029-11-27',
+    image: '/certs/aws-cloud-practitioner.png',
+    url: 'https://www.credly.com/badges/ecd9f57a-ed42-4e89-aede-707351af50ca',
+    skills: ['AWS Cloud', 'Cloud Computing', 'Cloud Services'],
+  },
+  {
+    name: 'AWS Certified AI Practitioner',
+    issuer: 'Amazon Web Services',
+    issued: '2026-09-29',
+    expires: '2029-09-29',
+    image: '/certs/aws-ai-practitioner.png',
+    url: 'https://www.credly.com/badges/7a114ce4-0947-42e1-aee1-053fccf760fd',
+    skills: ['Generative AI', 'Foundation Models', 'Machine Learning'],
+  },
+];
+
 export const NAV_ITEMS = [
   'About',
   'Experience',

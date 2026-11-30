@@ -4,8 +4,13 @@ import { NAV_ITEMS } from '../data/portfolio';
 import { EASE } from '../lib/animations';
 import { useActiveSection } from '../hooks/useActiveSection';
 
+const CERTS = 'Certificates';
+const LINKS = [...NAV_ITEMS, CERTS];
+const hrefFor = (item: string) => (item === CERTS ? '/certificates' : `/#${item}`);
+
 export const Nav: React.FC = () => {
-  const active = useActiveSection();
+  const section = useActiveSection();
+  const active = window.location.pathname.startsWith('/certificates') ? CERTS : section;
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -24,11 +29,16 @@ export const Nav: React.FC = () => {
   }, [menuOpen]);
 
   const handleNavClick = (e: React.MouseEvent, item: string) => {
+    if (item === CERTS) return; // a real page: let the browser navigate
     e.preventDefault();
     setMenuOpen(false);
-    setTimeout(() => {
-      document.getElementById(item)?.scrollIntoView({ behavior: 'smooth' });
-    }, 50);
+    const el = document.getElementById(item);
+    // on the certificates page the sections live on the home page
+    if (!el) {
+      window.location.href = `/#${item}`;
+      return;
+    }
+    setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 50);
   };
 
   const navBgClass =
@@ -48,7 +58,7 @@ export const Nav: React.FC = () => {
           className={`mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full border px-6 backdrop-blur-md transition-[background-color,border-color] duration-400 ease-in-out md:px-8 ${navBgClass}`}
         >
           <a
-            href="#About"
+            href="/#About"
             onClick={(e) => handleNavClick(e, 'About')}
             className="relative z-[101] font-serif text-[1.1rem] font-bold tracking-[0.05em] text-white no-underline"
           >
@@ -57,12 +67,12 @@ export const Nav: React.FC = () => {
 
           {/* Desktop links */}
           <div className="hidden items-center gap-8 md:flex">
-            {NAV_ITEMS.map((item) => {
+            {LINKS.map((item) => {
               const isActive = active === item;
               return (
                 <a
                   key={item}
-                  href={`#${item}`}
+                  href={hrefFor(item)}
                   onClick={(e) => handleNavClick(e, item)}
                   className={`font-sans text-xs uppercase tracking-[0.15em] no-underline pb-[2px] border-b transition-all duration-300 ${
                     isActive
@@ -103,12 +113,12 @@ export const Nav: React.FC = () => {
             transition={{ duration: 0.3, ease: EASE }}
             className="fixed inset-0 z-[99] flex flex-col items-center justify-center gap-7 bg-black/95 backdrop-blur-lg md:hidden"
           >
-            {NAV_ITEMS.map((item, i) => {
+            {LINKS.map((item, i) => {
               const isActive = active === item;
               return (
                 <motion.a
                   key={item}
-                  href={`#${item}`}
+                  href={hrefFor(item)}
                   onClick={(e) => handleNavClick(e, item)}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
