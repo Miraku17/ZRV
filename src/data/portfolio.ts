@@ -372,4 +372,5 @@ export const DETECTIONS: Detection[] = [
   { id: 'authz.mass_user_removal', file: 'mass-user-removal.rule.ts', title: 'Bulk user removal', severity: 'HIGH', logic: 'One actor removed 3+ members within 10 minutes' },
   { id: 'data.mass_export', file: 'mass-export.rule.ts', title: 'Possible data exfiltration', severity: 'HIGH', logic: 'One actor exported 5+ reports within 10 minutes' },
   { id: 'intel.malicious_ip', file: 'malicious-ip.rule.ts', title: 'Event from a known-malicious IP', severity: 'HIGH / CRITICAL', logic: 'The source IP is on a threat-intel blocklist or has an AbuseIPDB score of 50+' },
+  { id: 'health.source_silent', file: 'silent-source.rule.ts', title: 'Log source gone silent', severity: 'MEDIUM', logic: 'A connected app has sent no events for 4 days (checked hourly)' },
 ];

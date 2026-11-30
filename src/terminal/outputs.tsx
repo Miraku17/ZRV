@@ -421,8 +421,9 @@ const sevColor = (sev: string) => (sev.includes('CRITICAL') ? 'text-[#ff5f56]' :
 export const Detections: React.FC = () => (
   <div>
     <p className="max-w-[80ch] opacity-80">
-      Detection rules from my <Run cmd="project siem-platform">SIEM Platform</Run>. Each one runs against every
-      ingested event and raises a deduplicated alert when it fires. Select a rule to read its code.
+      Detection rules from my <Run cmd="project siem-platform">SIEM Platform</Run>. Most run against every
+      ingested event; one checks hourly that every source is still reporting. Each raises a deduplicated alert when
+      it fires. Select a rule to read its code.
     </p>
     <div className="mt-3 grid gap-x-4 gap-y-1.5 md:grid-cols-[260px_150px_1fr]">
       {DETECTIONS.map((d) => (
