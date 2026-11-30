@@ -1,7 +1,7 @@
 export interface Skill {
   name: string;
-  level: number;
   category: string;
+  domain: 'Software' | 'Cybersecurity';
 }
 
 export interface Project {
@@ -74,21 +74,24 @@ export const NAV_ITEMS = [
   'Contact',
 ] as const;
 
+// Grouped by domain, then category. No proficiency levels on purpose.
+const skills = (domain: Skill['domain'], category: string, names: string[]): Skill[] =>
+  names.map((name) => ({ name, category, domain }));
+
 export const SKILLS: Skill[] = [
-  { name: 'React / Next.js', level: 95, category: 'Frontend' },
-  { name: 'React Native', level: 90, category: 'Frontend' },
-  { name: 'Vue.js', level: 85, category: 'Frontend' },
-  { name: 'Python', level: 85, category: 'Backend' },
-  { name: 'Node.js', level: 80, category: 'Backend' },
-  { name: 'Laravel / PHP', level: 75, category: 'Backend' },
-  { name: 'NestJS', level: 70, category: 'Backend' },
-  { name: 'SQL / NoSQL', level: 85, category: 'Database' },
-  { name: 'Supabase', level: 85, category: 'Database' },
-  { name: 'Automation', level: 80, category: 'Tools' },
-  { name: 'SailPoint IAM', level: 70, category: 'Security' },
-  { name: 'Claude Code', level: 90, category: 'AI' },
-  { name: 'ChatGPT', level: 90, category: 'AI' },
-  { name: 'Gemini', level: 85, category: 'AI' },
+  ...skills('Software', 'Languages', ['JavaScript', 'TypeScript', 'Python', 'PHP']),
+  ...skills('Software', 'Frontend', ['React', 'Next.js', 'React Native (Expo)', 'Vue.js', 'Tailwind CSS']),
+  ...skills('Software', 'Backend', ['Node.js', 'NestJS', 'Express', 'FastAPI', 'Laravel']),
+  ...skills('Software', 'Databases', ['PostgreSQL', 'Supabase', 'MongoDB', 'Redis', 'SQLite']),
+  ...skills('Software', 'Tooling', ['Git', 'Vercel', 'Docker', 'Stripe', 'Twilio', 'Selenium', 'Robot Framework']),
+  ...skills('Software', 'AI', ['Claude Code', 'ChatGPT', 'Gemini']),
+  ...skills('Cybersecurity', 'SIEM', ['Splunk', 'Microsoft Sentinel', 'KQL', 'Log analysis']),
+  ...skills('Cybersecurity', 'Endpoint (EDR)', ['Microsoft Defender', 'CrowdStrike']),
+  ...skills('Cybersecurity', 'Operations', ['Alert triage', 'Threat detection', 'Incident response']),
+  ...skills('Cybersecurity', 'Identity & access', ['SailPoint IAM', 'Access provisioning', 'RBAC', 'MFA']),
+  ...skills('Cybersecurity', 'Offensive', ['Red teaming', 'Vulnerability assessment']),
+  ...skills('Cybersecurity', 'Automation', ['Python scripting', 'SailPoint transformation scripts']),
+  ...skills('Cybersecurity', 'Cloud', ['AWS Cloud', 'AWS AI/ML']),
 ];
 
 export const PROJECTS: Project[] = [
@@ -109,6 +112,15 @@ export const PROJECTS: Project[] = [
     tier: 'Featured',
     link: 'https://erp.cerventech.com/',
     repo: 'https://github.com/Miraku17/CervenOTManagement',
+  },
+  {
+    id: '15',
+    title: 'SIEM Platform',
+    description:
+      'A lightweight SIEM. Web apps send security events over a REST API; it normalizes and stores them, runs per-application detection rules, raises alerts, and gives analysts a SOC dashboard to investigate. Role-based access and hashed API keys.',
+    tech: ['NestJS', 'Next.js', 'PostgreSQL', 'Prisma', 'Redis'],
+    tier: 'Personal',
+    repo: 'https://github.com/Miraku17/siem',
   },
   {
     id: '3',

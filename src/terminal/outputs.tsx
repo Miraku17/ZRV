@@ -1,0 +1,410 @@
+import React, { useEffect, useState } from 'react';
+import { ACHIEVEMENTS, CERTIFICATES, EXPERIENCE, PROJECTS, SKILLS } from '../data/portfolio';
+import { fmtDate, slug } from '../lib/format';
+import { SPLASH_MS } from './context';
+import { Ext, Rule, Run } from './ui';
+
+const BANNER = String.raw`
+███████╗██████╗ ██╗   ██╗
+╚══███╔╝██╔══██╗██║   ██║
+  ███╔╝ ██████╔╝██║   ██║
+ ███╔╝  ██╔══██╗╚██╗ ██╔╝
+███████╗██║  ██║ ╚████╔╝
+╚══════╝╚═╝  ╚═╝  ╚═══╝`;
+
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const manilaNow = () => new Date().toLocaleString('en-GB', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'medium' });
+
+/* ---------- outputs ---------- */
+
+export const Help: React.FC<{ entries: [string, { usage?: string; desc: string }][] }> = ({ entries }) => (
+  <div>
+    <div className="grid max-w-[680px] gap-x-6 sm:grid-cols-[230px_1fr]">
+      {entries.map(([name, c]) => (
+          <React.Fragment key={name}>
+            <span className="mt-1 sm:mt-0">
+              <Run cmd={name}>{c.usage ?? name}</Run>
+            </span>
+            <span className="opacity-75">{c.desc}</span>
+          </React.Fragment>
+      ))}
+    </div>
+    <p className="mt-3 opacity-75">
+      Also try <Run cmd="nmap" />, <Run cmd="hack" /> or <Run cmd="sudo hire-me" />. Tab completes, the arrow keys walk
+      your history.
+    </p>
+  </div>
+);
+
+export const Whoami: React.FC = () => (
+  <div>
+    <p className="text-white">Zian Rinzler Valles</p>
+    <p>SOC Analyst and IAM Cybersecurity Consultant at EY GDS Philippines. Full-stack developer on the side.</p>
+    <p className="mt-2 max-w-[72ch] opacity-80">
+      By day I monitor client environments in Splunk, Sentinel and Defender: triaging alerts, hunting through logs and
+      responding to incidents, plus SailPoint identity work. Outside of it I build production web and mobile apps end to
+      end, from ERP systems to a SIEM of my own.
+    </p>
+  </div>
+);
+
+const FACTS: [string, string][] = [
+  ['Role', 'SOC Analyst, IAM Consultant at EY GDS'],
+  ['Also', 'Full-stack developer, freelance'],
+  ['Location', 'Cebu, Philippines (UTC+8)'],
+  ['Uptime', '5+ years building software'],
+  ['Security', 'Splunk, Sentinel, KQL, Defender, CrowdStrike, SailPoint'],
+  ['Software', 'Next.js, React Native, NestJS, Python'],
+  ['Certs', CERTIFICATES.map((c) => c.name.replace('AWS Certified ', 'AWS ')).join(', ')],
+  ['Projects', `${PROJECTS.length} built`],
+];
+
+const Facts: React.FC<{ rows: [string, string][] }> = ({ rows }) => (
+  <>
+    {rows.map(([k, v]) => (
+      <React.Fragment key={k}>
+        <dt className="text-white">{k}</dt>
+        <dd>{v}</dd>
+      </React.Fragment>
+    ))}
+  </>
+);
+
+/* ---------- ssh login ---------- */
+
+const ROWS = BANNER.slice(1).split('\n');
+const WIDTH = Math.max(...ROWS.map((r) => r.length));
+const GLYPHS = '░▒▓█<>/\\#%01';
+const BAR = 28;
+const TASKS = [
+  'mounting /home/zian',
+  'starting siem-forwarder (Splunk, Sentinel)',
+  'starting edr-agent (Defender, CrowdStrike)',
+  `loading ${CERTIFICATES.length} AWS certifications`,
+  `loading ${PROJECTS.length} projects`,
+];
+
+/** The big ZRV login banner: a scramble band sweeps across it while the session loads. */
+export const Splash: React.FC<{ skip: React.RefObject<boolean>; instant?: boolean }> = ({ skip, instant }) => {
+  const [t, setT] = useState(() => (instant || still() ? 1 : 0));
+  const [art, setArt] = useState(() => (instant || still() ? ROWS.join('\n') : ''));
+  useEffect(() => {
+    if (instant || still()) return;
+    const start = performance.now();
+    let id = 0;
+    const tick = (now: number) => {
+      const p = skip.current ? 1 : Math.min(1, (now - start) / SPLASH_MS);
+      const edge = Math.min(1, p / 0.6) * (WIDTH + 6); // the logo is drawn in the first 60%, the bar keeps going
+      setArt(
+        ROWS.map((r) =>
+          [...r]
+            .map((ch, c) => (ch === ' ' || c >= edge ? ' ' : c < edge - 6 ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
+            .join(''),
+        ).join('\n'),
+      );
+      setT(p);
+      if (p < 1) id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [skip, instant]);
+  const filled = Math.round(t * BAR);
+  return (
+    <div className="my-4">
+      <pre
+        role="img"
+        aria-label="ZRV"
+        className="min-h-[6em] text-[min(5.4vw,46px)] leading-none [text-shadow:0_0_18px_color-mix(in_srgb,var(--ph)_60%,transparent)]"
+      >
+        {art}
+      </pre>
+      <p className="mt-5 flex flex-wrap gap-x-3" aria-hidden="true">
+        <span className="whitespace-nowrap">
+          [{'█'.repeat(filled)}
+          <span className="opacity-25">{'░'.repeat(BAR - filled)}</span>]
+        </span>
+        <span className="text-white">{t >= 1 ? 'session ready' : TASKS[Math.min(TASKS.length - 1, Math.floor(t * TASKS.length))]}</span>
+      </p>
+    </div>
+  );
+};
+
+/** Message of the day, printed once the session is up. */
+export const Motd: React.FC = () => (
+  <div>
+    <p className="text-white">Welcome to ZRV-OS 2.6 LTS (GNU/Linux 6.8.0-soc x86_64)</p>
+    <p className="mt-3 text-white">Zian Rinzler Valles</p>
+    <p>SOC Analyst and IAM Consultant at EY GDS. Full-stack developer on the side.</p>
+    <dl className="mt-3 grid grid-cols-[92px_1fr] gap-x-3">
+      <Facts rows={FACTS.slice(2)} />
+    </dl>
+    <p className="mt-3 opacity-60">Last login: {manilaNow()} from 127.0.0.1</p>
+    <p className="opacity-75">
+      Type <Run cmd="help" /> to look around, or pick a window in the bar below.
+    </p>
+  </div>
+);
+
+export const Neofetch: React.FC = () => (
+  <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+    <pre className="text-[0.6rem] leading-[1.05] sm:text-[0.85rem]" aria-label="ZRV">
+      {BANNER}
+    </pre>
+    <dl className="grid grid-cols-[92px_1fr] gap-x-3">
+      <dt className="col-span-2 text-white">zian@soc</dt>
+      <dd className="col-span-2 opacity-50">--------</dd>
+      <Facts rows={FACTS} />
+      <dd className="col-span-2 mt-2 flex">
+        {['#000', '#ff5f56', '#39ff7a', '#ffb000', '#7cc4ff', '#c4b5fd', '#67e8f9', '#fff'].map((c) => (
+          <span key={c} className="h-4 w-6" style={{ background: c }} />
+        ))}
+      </dd>
+    </dl>
+  </div>
+);
+
+export const Experience: React.FC = () => (
+  <div className="space-y-4">
+    {EXPERIENCE.map((x) => (
+      <div key={x.role + x.company} className="sm:grid sm:grid-cols-[100px_180px_1fr] sm:gap-x-3">
+        <span className={x.active ? 'text-white' : 'opacity-50'}>[{x.active ? 'ACTIVE' : 'ARCHIVED'}]</span>
+        <span className="opacity-80">{x.period}</span>
+        <span>
+          <span className="text-white">{x.role}</span> @ {x.company}
+        </span>
+        <p className="max-w-[78ch] opacity-75 sm:col-start-3">{x.description}</p>
+        <p className="text-[0.8rem] opacity-55 sm:col-start-3">{x.tools.join(' / ')}</p>
+      </div>
+    ))}
+  </div>
+);
+
+export const Projects: React.FC = () => (
+  <div>
+    <p className="opacity-60">total {PROJECTS.length}. Select one for the details.</p>
+    {PROJECTS.map((p) => (
+      <div key={p.id} className="mt-1.5 grid gap-x-4 sm:grid-cols-[250px_90px_1fr]">
+        <span>
+          <Run cmd={`project ${slug(p.title)}`}>{slug(p.title)}/</Run>
+        </span>
+        <span className="opacity-55">{p.tier.toLowerCase()}</span>
+        <span className="opacity-80">{p.tech.join(', ')}</span>
+      </div>
+    ))}
+  </div>
+);
+
+export const ProjectDetail: React.FC<{ name: string }> = ({ name }) => {
+  const p = PROJECTS.find((x) => slug(x.title) === name) ?? (name ? PROJECTS.find((x) => slug(x.title).startsWith(name)) : undefined);
+  if (!p)
+    return (
+      <div>
+        {name && <p>project: {name}: no such project</p>}
+        <p className="opacity-70">usage: project &lt;name&gt;. Pick one:</p>
+        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          {PROJECTS.map((x) => (
+            <Run key={x.id} cmd={`project ${slug(x.title)}`}>
+              {slug(x.title)}
+            </Run>
+          ))}
+        </div>
+      </div>
+    );
+  return (
+    <div className="max-w-[80ch]">
+      <p className="text-white">
+        {p.title} <span className="opacity-60">[{p.tier.toLowerCase()}]</span>
+      </p>
+      <p className="mt-1 opacity-85">{p.description}</p>
+      <p className="mt-2">
+        <span className="opacity-55">stack </span>
+        {p.tech.join(', ')}
+      </p>
+      {(p.link || p.repo) && (
+        <p className="mt-1 flex gap-5">
+          {p.link && <Ext href={p.link}>live site</Ext>}
+          {p.repo && <Ext href={p.repo}>source</Ext>}
+        </p>
+      )}
+      {p.images && (
+        <div className="mt-3 flex flex-wrap gap-3">
+          {p.images.map((src) => (
+            <a key={src} href={src} target="_blank" rel="noreferrer">
+              <img src={src} alt={`${p.title} screenshot`} className="h-32 border border-(--ph)/30 hover:border-(--ph)" />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+const DOMAINS = [
+  { domain: 'Cybersecurity', title: 'Cybersecurity' },
+  { domain: 'Software', title: 'Software engineering' },
+] as const;
+
+export const Skills: React.FC<{ filter?: string }> = ({ filter = '' }) => {
+  const want = filter.startsWith('sec') || filter.startsWith('cyber') ? 'Cybersecurity' : filter.startsWith('soft') || filter.startsWith('dev') ? 'Software' : null;
+  return (
+    <div className="space-y-4">
+      {DOMAINS.filter((d) => !want || d.domain === want).map(({ domain, title }) => {
+        const list = SKILLS.filter((s) => s.domain === domain);
+        const cats = [...new Set(list.map((s) => s.category))];
+        return (
+          <div key={domain}>
+            <Rule>{title}</Rule>
+            <div className="mt-2 grid gap-y-1.5 sm:grid-cols-[170px_1fr]">
+              {cats.map((cat) => (
+                <React.Fragment key={cat}>
+                  <span className="mt-2 opacity-60 sm:mt-0">{cat.toLowerCase()}</span>
+                  <span className="flex flex-wrap gap-x-5 text-white">
+                    {list.filter((s) => s.category === cat).map((s) => (
+                      <span key={s.name}>{s.name}</span>
+                    ))}
+                  </span>
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {!want && (
+        <p className="opacity-70">
+          Filter with <Run cmd="skills security" /> or <Run cmd="skills software" />.
+        </p>
+      )}
+    </div>
+  );
+};
+
+export const Certs: React.FC = () => (
+  <div className="space-y-4">
+    {CERTIFICATES.map((c) => (
+      <a key={c.url} href={c.url} target="_blank" rel="noreferrer" className="group flex items-start gap-4 outline-none">
+        <img src={c.image} alt="" className="w-16 opacity-80 grayscale transition group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:grayscale-0" />
+        <span>
+          <span className="block text-white">{c.name}</span>
+          <span className="block opacity-70">
+            issued {fmtDate(c.issued)}
+            {c.expires && <>, valid until {fmtDate(c.expires)}</>}
+          </span>
+          <span className="text-white underline decoration-(--ph)/50 underline-offset-4 group-hover:bg-(--ph) group-hover:text-black group-focus-visible:bg-(--ph) group-focus-visible:text-black">
+            verify on credly
+          </span>
+        </span>
+      </a>
+    ))}
+    <p>
+      <span className="opacity-60">full view </span>
+      <a href="/certificates" className="text-white underline decoration-(--ph)/50 underline-offset-4 hover:bg-(--ph) hover:text-black">
+        /certificates
+      </a>
+    </p>
+  </div>
+);
+
+export const Achievements: React.FC = () => (
+  <div className="space-y-2">
+    {ACHIEVEMENTS.map((a) => (
+      <p key={a.title} className="max-w-[78ch]">
+        <span className="opacity-60">[{a.year}]</span> <span className="text-white">{a.title}</span>
+        <span className="opacity-75">. {a.description}</span>
+      </p>
+    ))}
+    <p className="opacity-75">
+      <span className="opacity-80">[edu]</span> <span className="text-white">BS Computer Engineering</span>, University of San
+      Carlos, Cebu
+    </p>
+  </div>
+);
+
+export const Contact: React.FC<{ granted?: boolean }> = ({ granted }) => (
+  <div>
+    {granted && <p className="text-white">[sudo] access granted. Here is how to reach me:</p>}
+    <div className="grid max-w-[520px] grid-cols-[80px_1fr]">
+      <span className="opacity-60">email</span>
+      <Ext href="mailto:zhaztedv@gmail.com">zhaztedv@gmail.com</Ext>
+      <span className="opacity-60">github</span>
+      <Ext href="https://github.com/Miraku17">github.com/Miraku17</Ext>
+    </div>
+    <p className="mt-2 opacity-70">Email reaches me fastest.</p>
+  </div>
+);
+
+const NMAP: [string, string][] = [
+  ['22/tcp', 'splunk'],
+  ['53/tcp', 'microsoft-sentinel'],
+  ['88/tcp', 'kql'],
+  ['135/tcp', 'microsoft-defender'],
+  ['443/tcp', 'crowdstrike'],
+  ['636/tcp', 'sailpoint-iam'],
+  ['1337/tcp', 'incident-response'],
+  ['3000/tcp', 'nextjs'],
+  ['3001/tcp', 'nestjs'],
+  ['5432/tcp', 'postgresql'],
+  ['6379/tcp', 'redis'],
+  ['8000/tcp', 'python'],
+];
+
+export const Nmap: React.FC = () => (
+  <div>
+    <p>Starting Nmap 7.95 at {manilaNow()}</p>
+    <p>Nmap scan report for zian.soc (127.0.0.1)</p>
+    <p className="opacity-70">Host is up (0.00042s latency).</p>
+    <div className="mt-1 grid max-w-[440px] grid-cols-[110px_70px_1fr]">
+      <span className="text-white">PORT</span>
+      <span className="text-white">STATE</span>
+      <span className="text-white">SERVICE</span>
+      {NMAP.map(([port, svc]) => (
+        <React.Fragment key={port}>
+          <span>{port}</span>
+          <span>open</span>
+          <span>{svc}</span>
+        </React.Fragment>
+      ))}
+    </div>
+    <p className="mt-1">
+      Nmap done: 1 host up, {NMAP.length} services open for hire. <Run cmd="contact" />
+    </p>
+  </div>
+);
+
+const HACK = [
+  '[*] target acquired: zian.soc',
+  '[*] scanning ports... 12 open',
+  '[*] trying default credentials on sailpoint-iam...',
+  '[*] escalating privileges...',
+  '[!] alert raised in SIEM: suspicious activity from your session',
+  '[!] analyst on duty: me. session logged and contained.',
+  '[+] consolation prize: type contact',
+];
+
+export const Hack: React.FC = () => {
+  const [n, setN] = useState(still() ? HACK.length : 0);
+  useEffect(() => {
+    if (n >= HACK.length) return;
+    const id = setTimeout(() => setN(n + 1), n < 4 ? 420 : 700);
+    return () => clearTimeout(id);
+  }, [n]);
+  return (
+    <div>
+      {HACK.slice(0, n).map((l) => (
+        <p key={l} className={l.startsWith('[!]') ? 'text-[#ff5f56]' : l.startsWith('[+]') ? 'text-white' : ''}>
+          {l}
+        </p>
+      ))}
+    </div>
+  );
+};
+
+
+export const Ls: React.FC<{ entries: [string, string][] }> = ({ entries }) => (
+  <p className="flex flex-wrap gap-x-6">
+    {entries.map(([f, c]) => (
+      <Run key={f} cmd={c}>
+        {f}
+      </Run>
+    ))}
+  </p>
+);
