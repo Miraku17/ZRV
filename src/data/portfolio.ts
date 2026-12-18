@@ -16,6 +16,8 @@ export interface Project {
   image?: string;
   /** Optional gallery of screenshots. When present, the card preview is clickable and opens a lightbox. */
   images?: string[];
+  /** What I automated on it, as [name, what it does]. Shown on the project's detail page. */
+  automations?: [string, string][];
 }
 
 export interface Experience {
@@ -130,6 +132,13 @@ export const PROJECTS: Project[] = [
     tech: ['TypeScript', 'Node.js', 'Fastify', 'PostgreSQL'],
     tier: 'Client',
     link: 'https://stackap.com',
+    automations: [
+      ['abuse auto-stop', 'Every 15 minutes it scans hosted apps for proxies, tunnels and crypto miners and stops clear cases on free plans. Sign-up refuses throwaway emails.'],
+      ['alerts and status', 'Owners get an alert when their app breaks and a reminder if it stays down, plus a daily health report. The public status page updates itself.'],
+      ['outside uptime watch', 'A Cloudflare job checks every site each minute from outside the server, so DOWN and RECOVERED alerts still arrive if the whole server dies.'],
+      ['warm-up and restarts', 'Each new version pre-loads its 40 busiest pages before visitors arrive, and scheduled restarts keep long-running apps healthy with no downtime.'],
+      ['build queue and cleanup', 'Small projects get a fast lane, outdated builds are skipped, failed builds retry, and old builds and images clear themselves out.'],
+    ],
   },
   {
     id: '17',
@@ -139,6 +148,13 @@ export const PROJECTS: Project[] = [
     tech: ['Next.js', 'Supabase', 'Stripe', 'Resend'],
     tier: 'Client',
     link: 'https://www.fullloopcrm.com',
+    automations: [
+      ['sign-up to live', 'A business pays through Stripe, its account sets itself up, and it goes live when the owner finishes onboarding. Reminders go out on day 2 and 5.'],
+      ['business phone numbers', 'Every new business gets a toll-free number bought and connected. A check every 6 hours turns texting on once carriers approve it.'],
+      ['spam and opt-outs', 'Bot leads and job applications are set aside before anyone sees them, and "stop texting me" replies unsubscribe the client and tell the owner.'],
+      ['payouts', 'Weekly pay goes out on schedule, and a check every 15 minutes catches transfers the bank rejected and alerts admins.'],
+      ['release pipeline', 'Every release on main deploys itself, and the new version only goes live if its build and health check pass.'],
+    ],
   },
   {
     id: '18',
@@ -148,6 +164,13 @@ export const PROJECTS: Project[] = [
     tech: ['Next.js', 'TypeScript', 'Supabase', 'Stripe'],
     tier: 'Client',
     link: 'https://www.moodap.com',
+    automations: [
+      ['venue-data pipeline', 'Pulls venue data from Google Maps, venue websites, NYC Open Data, liquor licenses and Foursquare, removes junk and duplicates, and publishes the checked changes.'],
+      ['AI vibe tags', "An AI model reads each venue's reviews and tags its vibe for the quiz, keeping a tag only if it quotes a review word for word."],
+      ['self-grading rules', 'Rules approve safe data fixes and close venues when two sources agree. A weekly job grades each rule and pauses any that is right under 95% of the time.'],
+      ['venue outreach', 'Emails venue owners in small batches on weekday mornings, and an AI voice assistant calls the ones that have not replied in 48 hours.'],
+      ['user emails and SEO', 'A weekly community email, a check-in the morning after a quiz night, split sitemaps, and a daily ping to search engines about changed pages.'],
+    ],
   },
   {
     id: '3',

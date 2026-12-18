@@ -234,7 +234,7 @@ export const ProjectDetail: React.FC<{ name: string }> = ({ name }) => {
       </div>
     );
   return (
-    <div className="max-w-[80ch]">
+    <div className="max-w-[100ch]">
       <p className="text-white">
         {p.title} <span className="opacity-60">[{p.tier.toLowerCase()}]</span>
       </p>
@@ -253,6 +253,19 @@ export const ProjectDetail: React.FC<{ name: string }> = ({ name }) => {
         <p className="mt-1">
           Read its detection rules: <Run cmd="detections" />
         </p>
+      )}
+      {p.automations && (
+        <div className="mt-3">
+          <Rule>what I automated</Rule>
+          <div className="mt-2 grid gap-x-4 gap-y-1.5 md:grid-cols-[200px_1fr]">
+            {p.automations.map(([name, what]) => (
+              <React.Fragment key={name}>
+                <span className="mt-2 text-white md:mt-0">{name}</span>
+                <span className="opacity-80">{what}</span>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
       )}
       {p.images && (
         <div className="mt-3 flex flex-wrap gap-3">
