@@ -54,7 +54,7 @@ export const COMMANDS: Record<string, Command> = {
   projects: { desc: 'everything I have built', run: () => <Projects /> },
   project: { usage: 'project <name>', desc: 'one project in detail', run: (a) => <ProjectDetail name={slug(a.join(' '))} /> },
   github: { desc: 'a year of GitHub contributions', run: () => <Github /> },
-  skills: { usage: 'skills [security|software]', desc: 'what I work with', run: (a) => <Skills filter={a[0]?.toLowerCase()} /> },
+  skills: { usage: 'skills [security|software|automation]', desc: 'what I work with', run: (a) => <Skills filter={a[0]?.toLowerCase()} /> },
   detections: {
     usage: 'detections [rule]',
     desc: 'detection rules I wrote, with code',
@@ -149,7 +149,7 @@ export function complete(input: string): string[] {
   const [cmd, arg = ''] = parts;
   const pool: Record<string, string[]> = {
     project: PROJECTS.map((p) => slug(p.title)),
-    skills: ['security', 'software'],
+    skills: ['security', 'software', 'automation'],
     detections: DETECTIONS.map((d) => d.id),
     theme: Object.keys(THEMES),
     cat: LS.map(([f]) => f),

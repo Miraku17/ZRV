@@ -1,7 +1,7 @@
 export interface Skill {
   name: string;
   category: string;
-  domain: 'Software' | 'Cybersecurity';
+  domain: 'Software' | 'Cybersecurity' | 'Automation';
 }
 
 export interface Project {
@@ -94,6 +94,12 @@ export const SKILLS: Skill[] = [
   ...skills('Cybersecurity', 'Offensive', ['Red teaming', 'Vulnerability assessment']),
   ...skills('Cybersecurity', 'Automation', ['Python scripting', 'SailPoint transformation scripts']),
   ...skills('Cybersecurity', 'Cloud', ['AWS Cloud', 'AWS AI/ML']),
+  // only tools my automations on Stackap, Full Loop CRM and Moodap actually use
+  ...skills('Automation', 'Scheduling', ['Cron jobs', 'GitHub Actions', 'systemd timers', 'Cloudflare Workers']),
+  ...skills('Automation', 'Data pipelines', ['ETL pipelines', 'Google Maps API', 'Foursquare API', 'NYC Open Data']),
+  ...skills('Automation', 'AI automation', ['Claude API', 'AI review tagging', 'AI voice calls (Telnyx)']),
+  ...skills('Automation', 'Alerts & messaging', ['Telegram bots', 'Resend email', 'Telnyx SMS']),
+  ...skills('Automation', 'Workflows', ['Stripe webhooks', 'CI/CD deploys', 'Health checks', 'Spam filtering']),
 ];
 
 export const PROJECTS: Project[] = [
@@ -174,6 +180,24 @@ export const PROJECTS: Project[] = [
       ['venue outreach', 'Emails venue owners in small batches on weekday mornings, and an AI voice assistant calls the ones that have not replied in 48 hours.'],
       ['user emails and SEO', 'A weekly community email, a check-in the morning after a quiz night, split sitemaps, and a daily ping to search engines about changed pages.'],
     ],
+  },
+  {
+    id: '19',
+    title: 'NNN Realty',
+    description:
+      'Built the website and admin side for a net lease (NNN) investment brokerage. Staff run listings, leads, advisors and articles from the admin, and clock in and out on an employee time clock that tracks weekly hours. Improved SEO with canonical links, structured data, social previews and a live sitemap.',
+    tech: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind'],
+    tier: 'Client',
+    link: 'https://nnn-realty.com',
+  },
+  {
+    id: '20',
+    title: '23 Square Enterprises',
+    description:
+      'Rebuilt the website of a Michigan paving and sealcoating company, moving it off WordPress. Improved its SEO with keyword-focused service pages, a sitemap, local business structured data, redirects from the old pages, and town pages built from the GPS data in job photos.',
+    tech: ['Next.js', 'TypeScript', 'React', 'Vercel'],
+    tier: 'Client',
+    link: 'https://23squareenterprises.com',
   },
   {
     id: '3',
