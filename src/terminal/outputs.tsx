@@ -283,10 +283,18 @@ export const ProjectDetail: React.FC<{ name: string }> = ({ name }) => {
 const DOMAINS = [
   { domain: 'Cybersecurity', title: 'Cybersecurity' },
   { domain: 'Software', title: 'Software engineering' },
+  { domain: 'Automation', title: 'Automation' },
 ] as const;
 
 export const Skills: React.FC<{ filter?: string }> = ({ filter = '' }) => {
-  const want = filter.startsWith('sec') || filter.startsWith('cyber') ? 'Cybersecurity' : filter.startsWith('soft') || filter.startsWith('dev') ? 'Software' : null;
+  const want =
+    filter.startsWith('sec') || filter.startsWith('cyber')
+      ? 'Cybersecurity'
+      : filter.startsWith('soft') || filter.startsWith('dev')
+        ? 'Software'
+        : filter.startsWith('auto')
+          ? 'Automation'
+          : null;
   return (
     <div className="space-y-4">
       {DOMAINS.filter((d) => !want || d.domain === want).map(({ domain, title }) => {
@@ -312,7 +320,7 @@ export const Skills: React.FC<{ filter?: string }> = ({ filter = '' }) => {
       })}
       {!want && (
         <p className="opacity-70">
-          Filter with <Run cmd="skills security" /> or <Run cmd="skills software" />.
+          Filter with <Run cmd="skills security" />, <Run cmd="skills software" /> or <Run cmd="skills automation" />.
         </p>
       )}
     </div>
