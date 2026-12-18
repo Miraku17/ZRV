@@ -130,6 +130,28 @@ export const Splash: React.FC<{ skip: React.RefObject<boolean>; instant?: boolea
 };
 
 /** Message of the day, printed once the session is up. */
+/**
+ * "You are visitor #N": one hit per browser session on a free public counter (abacus.jasoncameron.dev).
+ * shortcut: anyone can bump a public counter and it lives on someone else's server; move it to Vercel KV if that matters.
+ */
+const Visitor: React.FC = () => {
+  const [n, setN] = useState(() => sessionStorage.getItem('zrv-visitor'));
+  useEffect(() => {
+    if (n) return;
+    // dev builds only read, so local reloads don't count
+    fetch(`https://abacus.jasoncameron.dev/${import.meta.env.PROD ? 'hit' : 'get'}/zrv-five/visits`)
+      .then((r) => r.json())
+      .then(({ value }) => {
+        if (typeof value !== 'number') return;
+        const v = value.toLocaleString('en-US');
+        sessionStorage.setItem('zrv-visitor', v);
+        setN(v);
+      })
+      .catch(() => {}); // counter down: just leave the line out
+  }, [n]);
+  return n ? <p className="opacity-60">You are visitor #{n}.</p> : null;
+};
+
 export const Motd: React.FC = () => (
   <div>
     <p className="text-white">Welcome to ZRV-OS 2.6 LTS (GNU/Linux 6.8.0-soc x86_64)</p>
@@ -139,6 +161,7 @@ export const Motd: React.FC = () => (
       <Facts rows={FACTS.slice(2)} />
     </dl>
     <p className="mt-3 opacity-60">Last login: {manilaNow()} from 127.0.0.1</p>
+    <Visitor />
     <p className="opacity-75">
       Type <Run cmd="help" /> to look around, or pick a window in the bar below.
     </p>
