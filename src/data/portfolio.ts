@@ -149,10 +149,13 @@ export const PROJECTS: Project[] = [
     tier: 'Client',
     link: 'https://www.fullloopcrm.com',
     automations: [
-      ['sign-up to live', 'A business pays through Stripe, its account sets itself up, and it goes live when the owner finishes onboarding. Reminders go out on day 2 and 5.'],
+      ['sign-up to live', 'A business pays through Stripe, its account sets itself up, and it goes live when the owner finishes onboarding. Owners get reminders on day 2 and 5, and the team gets an alert on day 7.'],
       ['business phone numbers', 'Every new business gets a toll-free number bought and connected. A check every 6 hours turns texting on once carriers approve it.'],
       ['spam and opt-outs', 'Bot leads and job applications are set aside before anyone sees them, and "stop texting me" replies unsubscribe the client and tell the owner.'],
       ['payouts', 'Weekly pay goes out on schedule, and a check every 15 minutes catches transfers the bank rejected and alerts admins.'],
+      ['reference checks', "A daily job emails each job applicant's references and sends up to 3 reminders."],
+      ['health checks', 'An hourly system check tests file uploads and raises an alert when leads or job applications stop coming in.'],
+      ['SEO jobs', 'Fixed the daily SEO jobs: the indexing check finishes, missing sitemaps go to Google on their own, and the weekly AI suggestions survive a bad reply.'],
       ['release pipeline', 'Every release on main deploys itself, and the new version only goes live if its build and health check pass.'],
     ],
   },
@@ -165,7 +168,7 @@ export const PROJECTS: Project[] = [
     tier: 'Client',
     link: 'https://www.moodap.com',
     automations: [
-      ['venue-data pipeline', 'Pulls venue data from Google Maps, venue websites, NYC Open Data, liquor licenses and Foursquare, removes junk and duplicates, and publishes the checked changes.'],
+      ['Zeus data pipeline', 'Zeus pulls venue data from Google Maps, venue websites, NYC Open Data, liquor licenses and Foursquare, removes junk and duplicates, and publishes the checked changes.'],
       ['AI vibe tags', "An AI model reads each venue's reviews and tags its vibe for the quiz, keeping a tag only if it quotes a review word for word."],
       ['self-grading rules', 'Rules approve safe data fixes and close venues when two sources agree. A weekly job grades each rule and pauses any that is right under 95% of the time.'],
       ['venue outreach', 'Emails venue owners in small batches on weekday mornings, and an AI voice assistant calls the ones that have not replied in 48 hours.'],
