@@ -9,6 +9,7 @@ import {
   DetectionDetail,
   Detections,
   Experience,
+  Github,
   Hack,
   Help,
   Ls,
@@ -52,6 +53,7 @@ export const COMMANDS: Record<string, Command> = {
   experience: { desc: 'work history', run: () => <Experience /> },
   projects: { desc: 'everything I have built', run: () => <Projects /> },
   project: { usage: 'project <name>', desc: 'one project in detail', run: (a) => <ProjectDetail name={slug(a.join(' '))} /> },
+  github: { desc: 'a year of GitHub contributions', run: () => <Github /> },
   skills: { usage: 'skills [security|software]', desc: 'what I work with', run: (a) => <Skills filter={a[0]?.toLowerCase()} /> },
   detections: {
     usage: 'detections [rule]',
@@ -133,6 +135,8 @@ export const ALIASES: Record<string, string> = {
   work: 'experience',
   certificates: 'certs',
   rules: 'detections',
+  gh: 'github',
+  contributions: 'github',
   cls: 'clear',
 };
 

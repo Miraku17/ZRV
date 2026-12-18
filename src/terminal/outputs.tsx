@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ACHIEVEMENTS, CERTIFICATES, DETECTIONS, EXPERIENCE, PROJECTS, SIEM_RULES_PATH, SKILLS } from '../data/portfolio';
 import { fmtDate, slug } from '../lib/format';
 import { SPLASH_MS } from './context';
@@ -460,6 +460,60 @@ export const Detections: React.FC = () => (
     </div>
   </div>
 );
+
+/** The last year of GitHub contributions, live from a public mirror of the profile graph. */
+export const Github: React.FC = () => {
+  const [data, setData] = useState<{ total: number; days: { date: string; count: number; level: number }[] } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    fetch('https://github-contributions-api.jogruber.de/v4/Miraku17?y=last')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d) => {
+        if (typeof d?.total?.lastYear !== 'number' || !Array.isArray(d.contributions)) throw new Error('bad shape');
+        if (live) setData({ total: d.total.lastYear, days: d.contributions });
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+  // the graph arrives after the shell has scrolled: bring it above the status bar, latest weeks first on phones
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+    el.scrollIntoView({ block: 'nearest' });
+  }, [data]);
+  const profile = <Ext href="https://github.com/Miraku17">github.com/Miraku17</Ext>;
+  if (!data) return <p className="opacity-60">{failed ? <>Could not reach GitHub. See {profile}.</> : 'fetching...'}</p>;
+  // columns are weeks starting Sunday, so pad the first column up to the first day's weekday
+  const pad = new Date(data.days[0]?.date ?? 0).getUTCDay();
+  const label = `${data.total.toLocaleString('en-US')} contributions in the last year`;
+  return (
+    <div>
+      <p>
+        <span className="text-white">{label}</span> on {profile}
+      </p>
+      <div ref={box} className="mt-2 scroll-mb-14 overflow-x-auto pb-1">
+        <div className="grid w-max grid-flow-col grid-rows-7 gap-[3px]" role="img" aria-label={label}>
+          {Array.from({ length: pad }, (_, i) => (
+            <span key={i} />
+          ))}
+          {data.days.map((d) => (
+            <span
+              key={d.date}
+              title={`${d.count} on ${d.date}`}
+              className="size-2.5 bg-(--ph)"
+              style={{ opacity: [0.12, 0.35, 0.55, 0.8, 1][d.level] ?? 1 }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const DetectionDetail: React.FC<{ name: string }> = ({ name }) => {
   const d = DETECTIONS.find((x) => x.id === name || x.id.split('.')[1] === name);
